@@ -33,7 +33,7 @@ _WHITESPACE_RE = re.compile(r'[\t\r\f\v ]+')
 _BLANK_LINE_RE = re.compile(r'\n{3,}')
 _BODY_RE = re.compile(r'<\s*body\b[^>]*>(.*?)<\s*/body\s*>', re.IGNORECASE | re.DOTALL)
 _STYLE_RE = re.compile(r'<\s*style\b[^>]*>.*?<\s*/style\s*>', re.IGNORECASE | re.DOTALL)
-_SCRIPT_RE = re.compile(r'<\s*script\b[^>]*>.*?<\s*/script\s*>', re.IGNORECASE | re.DOTALL)
+_SCRIPT_RE = re.compile(r'<\s*script\b[^>]*>.*?<\s*/script\b[^>]*>', re.IGNORECASE | re.DOTALL)
 
 
 def _read_manual_resource(filename: str) -> str:
