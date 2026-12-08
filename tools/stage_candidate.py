@@ -96,6 +96,21 @@ def _load(session: Path) -> dict[str, object]:
     return raw
 
 
+def _public_record_view(record: dict[str, object]) -> dict[str, object]:
+    allowed = {
+        "schema", "state", "release_readiness", "created_unix", "updated_unix",
+        "prepared_unix", "committed_unix", "source_digest", "receipt_sha256",
+    }
+    sanitized: dict[str, object] = {key: record[key] for key in allowed if key in record}
+    if "session" in record:
+        sanitized["session"] = "<redacted>"
+    if "source" in record:
+        sanitized["source"] = "<redacted>"
+    if "error" in record:
+        sanitized["error"] = "<redacted>"
+    return sanitized
+
+
 def prepare(source: Path, session: Path) -> dict[str, object]:
     """Refuse existing/overlapping sessions; failures retain explicit diagnostics."""
     source = trusted_directory(source)
@@ -209,7 +224,7 @@ def main() -> int:
     except (StagingError, OSError, UnicodeError, subprocess.SubprocessError) as exc:
         print(json.dumps({"state": "ERROR", "error": f"{type(exc).__name__}: {exc}"}))
         return 1
-    print(json.dumps(record, indent=2))
+    print(json.dumps(_public_record_view(record), indent=2))
     return 0 if record["state"] not in {"FAILED", "PREPARING", "COMMITTING_LOCAL"} else 1
 
 
