@@ -300,6 +300,7 @@ Typical files and folders include:
 * `effects saved\` for WAV files exported from the Effects page
 * `exports\wavehelm_app_info.json` for metadata exported from the About page
 * `licenses\` for the runtime third-party notices bundle
+
 Persistence includes:
 
 * playlists
