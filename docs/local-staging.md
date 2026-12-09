@@ -60,6 +60,10 @@ commit is recovered rather than duplicated. Unexpected history, dirty staging,
 changed bytes or any configured remote are rejected. Git environment redirection
 and global/system configuration are disabled for staging commands.
 
+The CLI reports failures without printing raw exception messages. Detailed logs
+and state records, when present, are local diagnostics and may include private
+paths or subprocess output; review them before sharing.
+
 `Cancel` preserves source copies, artifacts, logs and any existing local commit;
 it does not erase user files or perform a destructive reset. A failed/expired
 preparation must be repeated into a new session. An OS-owned, nonwaiting file
