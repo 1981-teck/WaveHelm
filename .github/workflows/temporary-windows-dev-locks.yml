@@ -1,0 +1,38 @@
+name: Regenerate Windows development locks
+on:
+  push:
+    branches: [maintenance/windows-dev-lock-refresh-run]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Resolve and verify development lock
+        shell: pwsh
+        run: |
+          python -m pip --isolated install --disable-pip-version-check --only-binary=:all: --index-url https://pypi.org/simple pip==26.2.1 packaging==25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bundle = Join-Path $env:RUNNER_TEMP "wavehelm-dev-lock"
+          python tools/resolve_windows_lock.py resolve --requirements requirements-dev.txt --bundle "$bundle"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/resolve_windows_lock.py verify --requirements requirements-dev.txt --bundle "$bundle"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows-py${{ matrix.python }}-dev-lock
+          path: ${{ runner.temp }}/wavehelm-dev-lock/
+          if-no-files-found: error
+          retention-days: 7
