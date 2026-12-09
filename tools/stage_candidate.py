@@ -221,8 +221,9 @@ def main() -> int:
             record = cancel(args.session)
         else:
             record = _load(args.session)
-    except (StagingError, OSError, UnicodeError, subprocess.SubprocessError) as exc:
-        print(json.dumps({"state": "ERROR", "error": f"{type(exc).__name__}: {exc}"}))
+    except (StagingError, OSError, UnicodeError, subprocess.SubprocessError):
+        # Exception messages can carry local paths or captured subprocess output.
+        print(json.dumps({"state": "ERROR", "error": "Local staging failed. Check local diagnostics if available."}))
         return 1
     print(json.dumps(_public_record_view(record), indent=2))
     return 0 if record["state"] not in {"FAILED", "PREPARING", "COMMITTING_LOCAL"} else 1

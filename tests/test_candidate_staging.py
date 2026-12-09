@@ -281,3 +281,32 @@ def test_ci_has_same_plugin_autoload_policy_as_preflight():
     root = Path(__file__).resolve().parents[1]
     text = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert 'PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"' in text
+
+
+@pytest.mark.parametrize("command, handler", [
+    ("Prepare", "prepare"),
+    ("Commit", "commit"),
+    ("Cancel", "cancel"),
+    ("Status", "_load"),
+])
+def test_cli_error_omits_private_diagnostics(command, handler, tmp_path, monkeypatch, capsys):
+    marker = "PRIVATE_DIAGNOSTIC_MARKER"
+    session = tmp_path / "session"
+
+    def fail(*args):
+        raise StagingError(f"{marker}: {session}")
+
+    argv = ["stage_candidate.py", command, "--session", str(session)]
+    if command == "Prepare":
+        argv += ["--source", str(tmp_path / "source")]
+    monkeypatch.setattr(stage, handler, fail)
+    monkeypatch.setattr(stage.sys, "argv", argv)
+
+    assert stage.main() == 1
+    output = capsys.readouterr()
+    assert json.loads(output.out) == {
+        "state": "ERROR",
+        "error": "Local staging failed. Check local diagnostics if available.",
+    }
+    assert marker not in output.out + output.err
+    assert str(session) not in output.out + output.err
