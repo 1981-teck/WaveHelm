@@ -114,7 +114,7 @@ def test_development_tooling_and_ci_are_pinned_and_release_aware():
     requirements = DEV_REQUIREMENTS_PATH.read_text(encoding="utf-8")
     workflow = CI_WORKFLOW_PATH.read_text(encoding="utf-8")
 
-    assert "pytest==9.0.2" in requirements
+    assert "pytest==9.0.3" in requirements
     assert "build==1.3.0" in requirements
     assert "pip==26.2.1" in requirements
     assert "pip-audit==2.10.1" in requirements
@@ -134,8 +134,8 @@ def test_ci_actions_are_immutable_current_generation():
     workflow = CI_WORKFLOW_PATH.read_text(encoding="utf-8")
     expected = {
         "actions/checkout": ("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"),
-        "actions/setup-python": ("5fda3b95a4ea91299a34e894583c3862153e4b97", "v7.0.0"),
-        "actions/upload-artifact": ("043fb46d1a93c77aae656e7c1c64a875d1fc6a0a", "v7.0.1"),
+        "actions/setup-python": ("6d4fd22b20465ccc0f7354476588e8df7c9ca0e0", "v7.1.0"),
+        "actions/upload-artifact": ("cf430e030ddbb5b0abf93d22962f4752f3646cd9", "v7.0.2"),
     }
     refs = re.findall(r"uses:\s+(actions/[a-z0-9-]+)@([0-9a-f]{40})\s+#\s+(v[0-9.]+)", workflow)
     assert refs
@@ -223,7 +223,7 @@ def test_build_backend_is_exact_pinned_and_installed_by_dev_requirements() -> No
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     pins = config["build-system"]["requires"]
     dev = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8").splitlines()
-    assert pins == ["setuptools==82.0.1"]
+    assert pins == ["setuptools==84.1.0"]
     assert all(pin in dev for pin in pins)
     assert all(re.fullmatch(r"[a-zA-Z0-9_-]+==[0-9.]+", pin) for pin in pins)
 
