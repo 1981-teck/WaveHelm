@@ -45,6 +45,8 @@ WaveHelm started from a practical question:
 > How far can a single builder take a real desktop application by combining human product direction with AI-assisted implementation and systematic verification?
 
 Rather than remaining a small demonstration, the project evolved into a complete media-player workflow with persistent data, Windows-native video integration, DSP processing, testing, CI, and release hardening.
+WaveHelm began as **SoundPilot**, a Python desktop player with a PySide6 interface. The first prototypes could not reliably play video. After several attempts, I moved video playback to Windows Media Foundation and later rebuilt the interface in wxPython. [Read the project history](docs/project-history.md) for what changed, what failed along the way, and how I verified the Windows release.
+
 ## Project status
 - **Target platform:** Windows
 - **Maintained UI runtime:** wxPython
